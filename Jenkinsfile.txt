@@ -1,0 +1,51 @@
+pipeline {
+    agent any
+
+    environment {
+        // Change this to your project name
+        PROJECT_NAME = "MyMvcApp"
+        PUBLISH_DIR = "C:\\inetpub\\wwwroot\\my-app"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                // This pulls your code from Git
+                checkout scm
+            }
+        }
+
+        stage('Restore') {
+            steps {
+                bat 'dotnet restore'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                bat "dotnet build --configuration Release"
+            }
+        }
+
+        stage('Test') {
+            steps {
+                bat 'dotnet test --no-build --verbosity normal'
+            }
+        }
+
+        stage('Publish') {
+            steps {
+                // This creates the final files ready for the server
+                bat "dotnet publish -c Release -o ./publish"
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                // Simple deployment: Copy files to IIS folder
+                // Note: You may need to stop the App Pool first to avoid file locks
+                bat "xcopy /s /y .\\publish\\* ${PUBLISH_DIR}"
+            }
+        }
+    }
+}
