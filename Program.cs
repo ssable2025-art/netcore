@@ -39,7 +39,6 @@ app.MapGet("/users", async (HttpContext ctx) =>
     await using var conn = new SqlConnection(connectionString);
     await conn.OpenAsync();
 
-    // 🚨 Vulnerable query (DO NOT USE IN REAL CODE)
     var sql = $"SELECT Id, Name, Email FROM dbo.Users WHERE Name = '{name}'";
 
     await using var cmd = new SqlCommand(sql, conn);
